@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Task Bot - Smart Productivity Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        /* ===== DASHBOARD STYLES ===== */
+        .dashboard {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .student-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .student-details h1 {
+            font-size: 24px;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .student-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            display: inline-block;
+        }
+
+        .badge-group {
+            background: #e8eef7;
+            color: #667eea;
+        }
+
+        .badge-priority {
+            background: #fef3cd;
+            color: #ff6b6b;
+        }
+
+        .badge-status {
+            background: #d4edda;
+            color: #28a745;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* ===== SCHEDULE SECTION ===== */
+        .schedule-section {
+            background: #f8f9fc;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #e8ecf1;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+
+        .schedule-time {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .schedule-task {
+            color: #333;
+            font-size: 14px;
+            flex: 1;
+            margin-left: 16px;
+        }
+
+        .schedule-duration {
+            color: #999;
+            font-size: 13px;
+        }
+
+        /* ===== PROGRESS SECTION ===== */
+        .progress-section {
+            background: #f8f9fc;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #e8ecf1;
+        }
+
+        .progress-item {
+            margin-bottom: 20px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .progress-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .progress-percent {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* ===== SUBJECTS GRID ===== */
+        .subjects-section {
+            margin-top: 32px;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .subject-card {
+            background: white;
+            border: 1px solid #e8ecf1;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .subject-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+            transform: translateY(-4px);
+        }
+
+        .subject-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .subject-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .subject-status {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* ===== FLOATING CHAT BUTTON ===== */
+        .chat-button-wrapper {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 999;
+        }
+
+        .chat-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+        }
+
+        .chat-button:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== CHAT PANEL ===== */
+        .chat-panel {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 400px;
+            height: 600px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            z-index: 998;
+            animation: slideUp 0.3s ease-out;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .chat-panel.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .chat-header-icon {
+            font-size: 20px;
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .chat-close:hover {
+            transform: scale(1.2);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #f8f9fc;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+
+        .message {
+            display: flex;
+            gap: 8px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .message-avatar.ai {
+            background: #e8eef7;
+            color: #667eea;
+        }
+
+        .message-content {
+            max-width: 70%;
+            word-wrap: break-word;
+        }
+
+        .message-bubble {
+            padding: 10px 14px;
+            white-space: pre-wrap;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message.ai .message-bubble {
+            background: #e8eef7;
+            color: #333;
+            border-radius: 12px 12px 12px 4px;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px 12px 4px 12px;
+        }
+
+        .message-roadmap {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .roadmap-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .roadmap-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .roadmap-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .quick-notes {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .quick-note-btn {
+            padding: 6px 12px;
+            background: white;
+            border: 1px solid #667eea;
+            color: #667eea;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-note-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .chat-input-area {
+            padding: 16px 20px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input {
+            flex: 1;
+            border: 1px solid #e0e0e0;
+            border-radius: 24px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .chat-input::placeholder {
+            color: #999;
+        }
+
+        .chat-send {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .chat-send:hover {
+            transform: scale(1.05);
+        }
+
+        .chat-send:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .subjects-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .chat-panel {
+                width: calc(100% - 40px);
+                height: 500px;
+                bottom: 90px;
+                right: 20px;
+            }
+
+            .chat-button-wrapper {
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+        }
+
+        /* ===== TASK CARD ===== */
+        .message-task {
+            background: white;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .task-field {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .task-field:last-child {
+            margin-bottom: 0;
+        }
+
+        .task-label {
+            font-weight: 700;
+            color: #667eea;
+            min-width: 80px;
+        }
+
+        .task-value {
+            color: #333;
+        }
+    
+        /* ===== LOGIN / SIGNUP ===== */
+        #authScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .auth-card {
+            width: min(430px, 100%);
+            background: #fff;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.25);
+        }
+
+        .auth-logo {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 14px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .auth-card h2 {
+            text-align: center;
+            color: #222;
+            margin-bottom: 6px;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .auth-form {
+            display: grid;
+            gap: 14px;
+        }
+
+        .auth-form label {
+            color: #333;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .auth-form input {
+            width: 100%;
+            margin-top: 6px;
+            padding: 12px 13px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .auth-form input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,.12);
+        }
+
+        .auth-submit {
+            border: 0;
+            padding: 13px;
+            border-radius: 10px;
+            color: #fff;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .auth-submit:hover { opacity: .92; }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 17px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .auth-switch span {
+            color: #667eea;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .auth-error {
+            display: none;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 9px;
+            padding: 9px 11px;
+            font-size: 12px;
+        }
+
+        .demo-credentials {
+            margin-top: 17px;
+            padding: 11px;
+            border-radius: 10px;
+            background: #f5f7fa;
+            color: #555;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .logout-btn {
+            margin-left: auto;
+            border: 0;
+            padding: 9px 14px;
+            border-radius: 9px;
+            background: #ef4444;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .logout-btn:hover { background: #dc2626; }
+
+        .dashboard-header {
+            position: relative;
+        }
+
+        @media (max-width: 600px) {
+            .auth-card { padding: 24px; }
+            .logout-btn { padding: 7px 10px; font-size: 12px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- ===== AUTHENTICATION SCREEN ===== -->
+    <div id="authScreen">
+        <div class="auth-card">
+            <div class="auth-logo">AI</div>
+
+            <div id="loginView">
+                <h2>Welcome Back</h2>
+                <p class="auth-subtitle">Login to your AI Task Bot dashboard</p>
+
+                <form class="auth-form" id="loginForm">
+                    <label>
+                        Email
+                        <input id="loginEmail" type="email" placeholder="Enter your email" required>
+                    </label>
+
+                    <label>
+                        Password
+                        <input id="loginPassword" type="password" placeholder="Enter your password" required>
+                    </label>
+
+                    <div class="auth-error" id="loginError"></div>
+
+                    <button class="auth-submit" type="submit">Login</button>
+                </form>
+
+                <div class="auth-switch">
+                    Don't have an account?
+                    <span onclick="showSignup()">Sign Up</span>
+                </div>
+
+                <div class="demo-credentials">
+                    <strong>Demo Login</strong><br>
+                    Email: demo@aitaskbot.com<br>
+                    Password: Demo@123
+                </div>
+            </div>
+
+            <div id="signupView" style="display:none;">
+                <h2>Create Account</h2>
+                <p class="auth-subtitle">Create your AI Task Bot account</p>
+
+                <form class="auth-form" id="signupForm">
+                    <label>
+                        Full Name
+                        <input id="signupName" type="text" placeholder="Your name" required>
+                    </label>
+
+                    <label>
+                        Email
+                        <input id="signupEmail" type="email" placeholder="you@example.com" required>
+                    </label>
+
+                    <label>
+                        Password
+                        <input id="signupPassword" type="password" placeholder="Minimum 6 characters" minlength="6" required>
+                    </label>
+
+                    <label>
+                        Confirm Password
+                        <input id="signupConfirm" type="password" placeholder="Confirm password" minlength="6" required>
+                    </label>
+
+                    <div class="auth-error" id="signupError"></div>
+
+                    <button class="auth-submit" type="submit">Create Account</button>
+                </form>
+
+                <div class="auth-switch">
+                    Already have an account?
+                    <span onclick="showLogin()">Login</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- DASHBOARD -->
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <div class="student-info">
+                    <div class="student-avatar" id="studentAvatar">T</div>
+                    <div class="student-details">
+                        <h1>Welcome, Teja! 👋</h1>
+                        <div class="student-meta">
+                            <span class="badge badge-group">Group C</span>
+                            <span class="badge badge-priority">High Priority</span>
+                            <span class="badge badge-status">On Track</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- TODAY'S SCHEDULE -->
+                <div class="schedule-section">
+                    <h2 class="section-title">📅 Today's Study Schedule</h2>
+                    <div class="schedule-item">
+                        <span class="schedule-time">19:00</span>
+                        <span class="schedule-task">Data Structures - Arrays</span>
+                        <span class="schedule-duration">60 min</span>
+                    </div>
+                    <div class="schedule-item">
+                        <span class="schedule-time">20:15</span>
+                        <span class="schedule-task">Break</span>
+                        <span class="schedule-duration">15 min</span>
+                    </div>
+                    <div class="schedule-item">
+                        <span class="schedule-time">20:30</span>
+                        <span class="schedule-task">Database Design - Normalization</span>
+                        <span class="schedule-duration">45 min</span>
+                    </div>
+                    <div class="schedule-item">
+                        <span class="schedule-time">21:30</span>
+                        <span class="schedule-task">Java - OOP Concepts</span>
+                        <span class="schedule-duration">50 min</span>
+                    </div>
+                    <div class="schedule-item">
+                        <span class="schedule-time">22:30</span>
+                        <span class="schedule-task">Python Practice - Problem Solving</span>
+                        <span class="schedule-duration">40 min</span>
+                    </div>
+                </div>
+
+                <!-- PROGRESS -->
+                <div class="progress-section">
+                    <h2 class="section-title">📊 Weekly Progress</h2>
+                    
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Data Structures</span>
+                            <span class="progress-percent">72%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 72%"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">DBMS</span>
+                            <span class="progress-percent">58%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 58%"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Operating Systems</span>
+                            <span class="progress-percent">65%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Java</span>
+                            <span class="progress-percent">81%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 81%"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-item">
+                        <div class="progress-header">
+                            <span class="progress-label">Python</span>
+                            <span class="progress-percent">76%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 76%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBJECTS -->
+            <div class="subjects-section">
+                <h2 class="section-title">📚 Your Subjects</h2>
+                <div class="subjects-grid">
+                    <div class="subject-card" onclick="askBot('Data Structures')">
+                        <div class="subject-icon">🏗️</div>
+                        <div class="subject-name">Data Structures</div>
+                        <div class="subject-status">12 topics completed</div>
+                    </div>
+                    <div class="subject-card" onclick="askBot('Operating Systems')">
+                        <div class="subject-icon">⚙️</div>
+                        <div class="subject-name">Operating Systems</div>
+                        <div class="subject-status">8 topics completed</div>
+                    </div>
+                    <div class="subject-card" onclick="askBot('DBMS')">
+                        <div class="subject-icon">🗄️</div>
+                        <div class="subject-name">DBMS</div>
+                        <div class="subject-status">6 topics completed</div>
+                    </div>
+                    <div class="subject-card" onclick="askBot('Computer Networks')">
+                        <div class="subject-icon">🌐</div>
+                        <div class="subject-name">Computer Networks</div>
+                        <div class="subject-status">10 topics completed</div>
+                    </div>
+                    <div class="subject-card" onclick="askBot('Java')">
+                        <div class="subject-icon">☕</div>
+                        <div class="subject-name">Java</div>
+                        <div class="subject-status">14 topics completed</div>
+                    </div>
+                    <div class="subject-card" onclick="askBot('Python')">
+                        <div class="subject-icon">🐍</div>
+                        <div class="subject-name">Python</div>
+                        <div class="subject-status">11 topics completed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING CHAT BUTTON -->
+    <div class="chat-button-wrapper">
+        <button class="chat-button" onclick="toggleChat()" title="Open AI Task Bot">
+            🤖
+        </button>
+    </div>
+
+    <!-- CHAT PANEL -->
+    <div class="chat-panel" id="chatPanel">
+        <div class="chat-header">
+            <div class="chat-header-title">
+                <span class="chat-header-icon">🤖</span>
+                <span>AI Task Bot</span>
+            </div>
+            <button class="chat-close" onclick="toggleChat()">✕</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages will be inserted here -->
+        </div>
+
+        <div class="chat-input-area">
+            <input 
+                type="text" 
+                class="chat-input" 
+                id="chatInput" 
+                placeholder="Ask for a task, plan or tip..."
+                onkeypress="handleInputKeypress(event)"
+            >
+            <button class="chat-send" onclick="sendMessage()">✈️</button>
+        </div>
+    </div>
+
+    <script>
+        let conversationStep = 0;
+        let hasAskedForTask = false;
+
+        // Initialize chat with greeting
+        function initializeChat() {
+            addMessage('ai', `Hi Teja! 👋 You're in Group C (high priority).\nYour study window opens at 19:00.\n\nAsk me for a plan, a task, or catch-up advice.`, true);
+        }
+
+        function toggleChat() {
+            const chatPanel = document.getElementById('chatPanel');
+            chatPanel.classList.toggle('active');
+            
+            if (chatPanel.classList.contains('active')) {
+                document.getElementById('chatInput').focus();
+                if (document.getElementById('chatMessages').children.length === 0) {
+                    initializeChat();
+                }
+            }
+        }
+
+        function addMessage(role, content, showQuickNotes = false) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+
+            if (role === 'ai') {
+                messageDiv.innerHTML = `
+                    <div class="message-avatar ai">🤖</div>
+                    <div class="message-content">
+                        <div class="message-bubble">${content}</div>
+                    </div>
+                `;
+                
+                if (showQuickNotes) {
+                    const quickNotesDiv = document.createElement('div');
+                    quickNotesDiv.style.display = 'flex';
+                    quickNotesDiv.style.justifyContent = 'flex-start';
+                    quickNotesDiv.style.gap = '8px';
+                    quickNotesDiv.style.marginTop = '8px';
+                    quickNotesDiv.style.marginLeft = '36px';
+                    quickNotesDiv.style.flexWrap = 'wrap';
+                    
+                    let noteButtons = [
+                        'Give me a task',
+                        'Show roadmap',
+                        'Study plan',
+                        'What\'s next?',
+                        'Need help?'
+                    ];
+                    
+                    noteButtons.forEach(note => {
+                        const btn = document.createElement('button');
+                        btn.className = 'quick-note-btn';
+                        btn.textContent = note;
+                        btn.onclick = () => {
+                            document.getElementById('chatInput').value = note;
+                            sendMessage();
+                        };
+                        quickNotesDiv.appendChild(btn);
+                    });
+                    
+                    messageDiv.appendChild(quickNotesDiv);
+                }
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-content">
+                        <div class="message-bubble">${content}</div>
+                    </div>
+                `;
+            }
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const message = chatInput.value.trim();
+
+            if (!message) return;
+
+            // Add user message
+            addMessage('user', message);
+            chatInput.value = '';
+
+            // Simulate AI thinking
+            setTimeout(() => {
+                generateAIResponse(message);
+            }, 500);
+        }
+
+        function generateAIResponse(userMessage) {
+            const lowerMessage = userMessage.toLowerCase();
+            let response = '';
+            let showQuickNotes = false;
+
+            // Helper function to detect intent with fuzzy matching
+            const containsKeywords = (message, keywords) => {
+                return keywords.some(keyword => message.includes(keyword));
+            };
+
+            const getLevenshteinDistance = (str1, str2) => {
+                const track = Array(str2.length + 1).fill(null).map(() =>
+                    Array(str1.length + 1).fill(null));
+                for (let i = 0; i <= str1.length; i += 1) track[0][i] = i;
+                for (let j = 0; j <= str2.length; j += 1) track[j][0] = j;
+                for (let j = 1; j <= str2.length; j += 1) {
+                    for (let i = 1; i <= str1.length; i += 1) {
+                        const indicator = str1[i - 1] === str2[j - 1] ? 0 : 1;
+                        track[j][i] = Math.min(
+                            track[j][i - 1] + 1,
+                            track[j - 1][i] + 1,
+                            track[j - 1][i - 1] + indicator
+                        );
+                    }
+                }
+                return track[str2.length][str1.length];
+            };
+
+            // Better matching for typos
+            const fuzzyMatch = (input, target) => {
+                const distance = getLevenshteinDistance(input, target);
+                return distance <= Math.ceil(target.length * 0.3);
+            };
+
+            // Check for subject mentions
+            let detectedSubject = null;
+            if (containsKeywords(lowerMessage, ['data structure', 'ds', 'array', 'link list', 'stack', 'queue', 'tree', 'graph', 'heap', 'hash'])) {
+                detectedSubject = 'Data Structures';
+            } else if (containsKeywords(lowerMessage, ['os', 'operating system', 'process', 'memory', 'deadlock'])) {
+                detectedSubject = 'Operating Systems';
+            } else if (containsKeywords(lowerMessage, ['dbms', 'database', 'sql', 'normal', 'relation'])) {
+                detectedSubject = 'DBMS';
+            } else if (containsKeywords(lowerMessage, ['network', 'tcp', 'udp', 'osi', 'ip'])) {
+                detectedSubject = 'Computer Networks';
+            } else if (containsKeywords(lowerMessage, ['java', 'oop', 'class', 'object'])) {
+                detectedSubject = 'Java';
+            } else if (containsKeywords(lowerMessage, ['python', 'py'])) {
+                detectedSubject = 'Python';
+            }
+
+            // Intent detection with better fuzzy matching
+            const isTaskRequest = containsKeywords(lowerMessage, ['give me a task', 'create task', 'task', 'generate task', 'make task']) ||
+                                  fuzzyMatch(lowerMessage, 'give me a task');
+            const isRoadmapRequest = containsKeywords(lowerMessage, ['roadmap', 'learning path', 'how to learn', 'what to learn', 'learning order']) ||
+                                     fuzzyMatch(lowerMessage, 'roadmap');
+            const isPlanRequest = containsKeywords(lowerMessage, ['study plan', 'plan', 'schedule', 'curriculum']) ||
+                                  fuzzyMatch(lowerMessage, 'study plan');
+            const isCatchupRequest = containsKeywords(lowerMessage, ['catch up', 'missed', 'makeup', 'behind', 'yesterday']);
+            const isExplainRequest = containsKeywords(lowerMessage, ['explain', 'what is', 'how does', 'define', 'tell me about']);
+            const isTodayRequest = containsKeywords(lowerMessage, ['today', 'what should i', 'what to study', 'recommend', 'suggestions']);
+
+            // Task request
+            if (isTaskRequest) {
+                if (detectedSubject) {
+                    response = createTaskDisplay(detectedSubject);
+                } else {
+                    response = createTaskDisplay();
+                }
+            }
+            // Roadmap request
+            else if (isRoadmapRequest) {
+                if (detectedSubject === 'Operating Systems') {
+                    response = `⚙️ <strong>Operating Systems Roadmap</strong>\n\n1. Process Management & Scheduling\n2. Memory Management & Virtual Memory\n3. File Systems & I/O\n4. Concurrency Control & Synchronization\n5. Deadlocks\n6. Disk Management\n\nEach topic typically takes 2-3 hours to master. Which one should we start with?`;
+                } else if (detectedSubject === 'DBMS') {
+                    response = `🗄️ <strong>DBMS Learning Roadmap</strong>\n\n1. Database Design & ER Models\n2. Relational Model & SQL Basics\n3. Normalization (1NF → 2NF → 3NF → BCNF)\n4. Transactions & ACID Properties\n5. Indexing & Query Optimization\n6. Concurrency Control & Locking\n7. Recovery & Backup Strategies\n\nReady to dive into any of these topics?`;
+                } else if (detectedSubject === 'Computer Networks') {
+                    response = `🌐 <strong>Computer Networks Roadmap</strong>\n\n1. OSI Model & TCP/IP Stack\n2. Physical & Data Link Layers\n3. Network Layer (IP, Routing)\n4. Transport Layer (TCP, UDP)\n5. Application Layer (HTTP, DNS)\n6. Network Security & Firewalls\n\nLet's build your networking foundation!`;
+                } else if (detectedSubject === 'Java') {
+                    response = `☕ <strong>Java Development Roadmap</strong>\n\n1. Core Java (Variables, Loops, Conditions)\n2. OOP Fundamentals (Classes, Inheritance, Polymorphism)\n3. Collections Framework (Lists, Sets, Maps)\n4. Exception Handling\n5. Multithreading & Concurrency\n6. File I/O & Serialization\n7. Streams & Functional Programming\n8. Design Patterns\n\nWhich area interests you most?`;
+                } else if (detectedSubject === 'Python') {
+                    response = `🐍 <strong>Python Learning Roadmap</strong>\n\n1. Python Basics & Data Types\n2. Control Flow & Functions\n3. OOP in Python\n4. File Handling & Exceptions\n5. Data Structures (Lists, Dicts, Sets)\n6. Libraries (NumPy, Pandas, Matplotlib)\n7. Web Development (Flask/Django)\n8. Data Science Fundamentals\n\nLet's start your Python journey!`;
+                } else {
+                    response = createRoadmapDisplay();
+                }
+                conversationStep = 2;
+                showQuickNotes = true;
+            }
+            // Study plan request
+            else if (isPlanRequest) {
+                response = `📋 <strong>Your Personalized Study Plan</strong>\n\n<strong>Week 1: Foundations</strong> (15-20 hours)\n• Introduction & Prerequisites\n• Core Concepts\n• Complexity Analysis\n\n<strong>Week 2: Linear Structures</strong> (16-18 hours)\n• Arrays & Strings\n• Linked Lists\n• Stacks & Queues\n\n<strong>Week 3: Non-Linear Structures</strong> (18-20 hours)\n• Trees & BSTs\n• Graphs\n• Heaps & Hashing\n\n<strong>Week 4: Advanced</strong> (16-18 hours)\n• Sorting Algorithms\n• Searching Algorithms\n• Dynamic Programming\n\nEach week includes theory + practice problems. Want me to generate a task for Week 1?`;
+                showQuickNotes = true;
+            }
+            // Catch-up request
+            else if (isCatchupRequest) {
+                response = `🚀 <strong>Your Catch-up Recovery Plan</strong>\n\nMissed Topics: ${detectedSubject || 'Linked Lists & Stacks'}\n\n<strong>Quick Recovery Strategy (90 minutes):</strong>\n\n1️⃣ <strong>Concept Review</strong> (20 min)\n   • Watch focused summary video\n   • Read key points\n\n2️⃣ <strong>Problem Solving</strong> (50 min)\n   • Solve 3-4 practice problems\n   • Understand different approaches\n\n3️⃣ <strong>Reinforcement</strong> (20 min)\n   • Attempt 2 harder problems\n   • Review solutions\n\n💡 <strong>Tip:</strong> Space out your catch-up over 2 days for better retention.\n\nShall I schedule these tasks for you?`;
+                showQuickNotes = true;
+            }
+            // Explain request
+            else if (isExplainRequest) {
+                if (detectedSubject) {
+                    response = `📖 <strong>Let me explain ${detectedSubject} for you:</strong>\n\n${detectedSubject === 'Data Structures' ? `<strong>Data Structures</strong> are ways to organize and store data efficiently. They define how data is stored, accessed, and modified.\n\n<strong>Key Benefits:</strong>\n• Optimize algorithm efficiency\n• Reduce memory usage\n• Improve code readability\n\n<strong>Types:</strong>\n• Linear: Arrays, Linked Lists, Stacks, Queues\n• Non-linear: Trees, Graphs, Heaps\n• Hash-based: Hash Tables\n\nEach has different time/space complexities for various operations. Which one should we explore?` : 
+                    detectedSubject === 'Java' ? `<strong>Java</strong> is an object-oriented, platform-independent language.\n\n<strong>Key Features:</strong>\n• Write Once, Run Anywhere (WORA)\n• Strong OOP principles\n• Automatic memory management (Garbage Collection)\n• Rich standard library\n\n<strong>Core Concepts:</strong>\n• Classes & Objects\n• Inheritance & Polymorphism\n• Encapsulation & Abstraction\n• Exception Handling\n\nWant me to create a task to practice these concepts?` : 
+                    `<strong>${detectedSubject}</strong> is an important computer science topic.\n\nWould you like me to:\n• Break it down into smaller topics\n• Create a practice task\n• Generate example problems\n• Explain a specific concept\n\nTell me what aspect interests you!`}`;
+                } else {
+                    response = `📖 <strong>I can explain many topics!</strong>\n\nJust mention what you'd like to understand:\n\n• <strong>Data Structures</strong> (Arrays, Linked Lists, Trees, Graphs, etc.)\n• <strong>Algorithms</strong> (Sorting, Searching, DP, Recursion, etc.)\n• <strong>OOP Concepts</strong> (Classes, Inheritance, Polymorphism, etc.)\n• <strong>Database Concepts</strong> (Normalization, ACID, Queries, etc.)\n• <strong>Networks</strong> (Protocols, OSI Model, TCP/IP, etc.)\n• <strong>Java or Python</strong> (Syntax, Libraries, Frameworks, etc.)\n\nTry: "Explain linked lists" or "What is a binary tree?"`;
+                }
+            }
+            // Today's recommendation
+            else if (isTodayRequest) {
+                response = `📅 <strong>Today's Recommended Learning Path</strong>\n\n🔥 <strong>Priority 1: High Impact</strong> (45 min)\n• ${detectedSubject ? detectedSubject + ' - Core Topic' : 'Linked Lists - Insert & Delete Operations'}\n• Difficulty: Intermediate\n• Estimated completion: 45 minutes\n\n🌟 <strong>Priority 2: Consolidation</strong> (35 min)\n• ${detectedSubject ? detectedSubject + ' - Practice Problems' : 'Problem Solving - 5 LeetCode-style questions'}\n• Difficulty: Medium\n• Estimated completion: 35 minutes\n\n⚡ <strong>Priority 3: Stretch Goal</strong> (30 min)\n• ${detectedSubject ? detectedSubject + ' - Advanced Concepts' : 'Algorithm Optimization - Time/Space Analysis'}\n• Difficulty: Hard\n• Estimated completion: 30 minutes\n\n<strong>Total: ~110 minutes (matches your study window!)</strong>\n\nReady to start? Ask me for "a task" and I'll schedule it!`;
+                showQuickNotes = true;
+            }
+            // If subject detected but no action specified
+            else if (detectedSubject) {
+                response = `📚 <strong>Great! You want to learn ${detectedSubject}.</strong>\n\nWhat would you like me to do?\n\n• 📋 <strong>Give me a task</strong> - I'll create a specific learning task\n• 🗺️ <strong>Show me a roadmap</strong> - Structured learning path\n• 💡 <strong>Explain a concept</strong> - Deep dive into any topic\n• 📊 <strong>What should I study today?</strong> - Personalized recommendations\n• 🎯 <strong>Create a study plan</strong> - Week-by-week curriculum\n\nWhat sounds good to you?`;
+                showQuickNotes = true;
+            }
+            // Default response for unclear requests
+            else {
+                response = `😊 <strong>I'm here to help with your studies!</strong>\n\nI can assist with:\n\n🎯 <strong>Quick Actions:</strong>\n• "Give me a task" - Create a learning task\n• "Show me a roadmap" - See learning paths\n• "What should I study today?" - Get recommendations\n• "Help me catch up" - Catch-up schedule\n\n📚 <strong>Mention any subject:</strong>\nData Structures, Java, Python, DBMS, OS, Networks\n\n💬 <strong>Try asking:</strong>\n• "Explain binary trees"\n• "Data structures roadmap"\n• "Give me a Python task"\n• "What should I study for DBMS?"\n\nWhich would help you most right now?`;
+            }
+
+            addMessage('ai', response, showQuickNotes);
+        }
+
+        function createTaskDisplay(subject = 'Data Structures') {
+            const subjects = {
+                'Data Structures': {
+                    topics: ['Arrays & Strings', 'Linked Lists', 'Stacks & Queues', 'Trees', 'Graphs'],
+                    topic: 'Linked List Basics',
+                    duration: '25 minutes',
+                    difficulty: 'Beginner',
+                    outcome: 'Understand node creation & linking'
+                },
+                'Java': {
+                    topic: 'Object-Oriented Programming Basics',
+                    duration: '30 minutes',
+                    difficulty: 'Intermediate',
+                    outcome: 'Implement a class with inheritance'
+                },
+                'Python': {
+                    topic: 'List Comprehensions & Generators',
+                    duration: '25 minutes',
+                    difficulty: 'Intermediate',
+                    outcome: 'Write efficient Python code'
+                },
+                'Operating Systems': {
+                    topic: 'Process Management & Context Switching',
+                    duration: '35 minutes',
+                    difficulty: 'Intermediate',
+                    outcome: 'Understand scheduling algorithms'
+                },
+                'DBMS': {
+                    topic: 'Database Normalization (1NF to 3NF)',
+                    duration: '40 minutes',
+                    difficulty: 'Intermediate',
+                    outcome: 'Design normalized database schema'
+                },
+                'Computer Networks': {
+                    topic: 'OSI Model & TCP/IP Layers',
+                    duration: '30 minutes',
+                    difficulty: 'Beginner',
+                    outcome: 'Understand network communication'
+                }
+            };
+
+            const taskData = subjects[subject] || subjects['Data Structures'];
+
+            return `<div class="message-task">
+                <div class="task-field">
+                    <span class="task-label">📌 Subject:</span>
+                    <span class="task-value">${subject}</span>
+                </div>
+                <div class="task-field">
+                    <span class="task-label">🎯 Topic:</span>
+                    <span class="task-value">${taskData.topic}</span>
+                </div>
+                <div class="task-field">
+                    <span class="task-label">⏱️ Duration:</span>
+                    <span class="task-value">${taskData.duration}</span>
+                </div>
+                <div class="task-field">
+                    <span class="task-label">🎓 Difficulty:</span>
+                    <span class="task-value">${taskData.difficulty}</span>
+                </div>
+                <div class="task-field">
+                    <span class="task-label">✨ Outcome:</span>
+                    <span class="task-value">${taskData.outcome}</span>
+                </div>
+            </div>
+            <div style="margin-top: 12px; font-size: 13px; color: #666; margin-left: 36px;">
+                📍 <strong>Scheduled for:</strong> Today at 19:30<br>
+                Ready to start? React with 👍 or ask for a different topic like "Give me a task on trees" or "Create a Java task".
+            </div>`;
+        }
+
+
+        function createRoadmapDisplay() {
+            const topics = [
+                'Arrays',
+                'Strings',
+                'Linked Lists',
+                'Stacks',
+                'Queues',
+                'Trees',
+                'Binary Search Trees',
+                'Heaps',
+                'Hashing',
+                'Graphs',
+                'Sorting Algorithms',
+                'Searching Algorithms',
+                'Dynamic Programming'
+            ];
+
+            let roadmapHTML = `<div class="message-roadmap">
+                <div class="roadmap-title">📚 Data Structures Roadmap</div>`;
+
+            topics.forEach((topic, index) => {
+                roadmapHTML += `
+                    <div class="roadmap-item">
+                        <div class="roadmap-number">${index + 1}</div>
+                        <span>${topic}</span>
+                    </div>`;
+            });
+
+            roadmapHTML += `</div>
+            <div style="margin-top: 12px; font-size: 13px; color: #666; margin-left: 36px;">
+                📌 Complete this roadmap systematically. Ask me for a task on any topic!
+            </div>`;
+
+            return roadmapHTML;
+        }
+
+        function askBot(subject) {
+            const chatPanel = document.getElementById('chatPanel');
+            if (!chatPanel.classList.contains('active')) {
+                toggleChat();
+            }
+            document.getElementById('chatInput').value = `Give me a task on ${subject}`;
+            document.getElementById('chatInput').focus();
+        }
+
+        function handleInputKeypress(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+    
+
+        /* ===== AUTHENTICATION ===== */
+        const USERS_KEY = 'aiTaskBotUsers';
+        const SESSION_KEY = 'aiTaskBotSession';
+
+        function getUsers() {
+            try {
+                const users = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+                return Array.isArray(users) ? users : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+        }
+
+        function seedDemoUser() {
+            const users = getUsers();
+            if (!users.some(user => user.email === 'demo@aitaskbot.com')) {
+                users.push({
+                    id: 'demo-user',
+                    name: 'Demo User',
+                    email: 'demo@aitaskbot.com',
+                    password: 'Demo@123'
+                });
+                saveUsers(users);
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('loginView').style.display = 'block';
+            document.getElementById('signupView').style.display = 'none';
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        function showSignup() {
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('signupView').style.display = 'block';
+            document.getElementById('signupError').style.display = 'none';
+        }
+
+        function authError(id, message) {
+            const el = document.getElementById(id);
+            el.textContent = message;
+            el.style.display = 'block';
+        }
+
+        function updateDashboardUser(user) {
+            const title = document.querySelector('.student-details h1');
+            const avatar = document.getElementById('studentAvatar');
+
+            if (title) title.textContent = `Welcome, ${user.name}! 👋`;
+            if (avatar) avatar.textContent = (user.name || 'U').charAt(0).toUpperCase();
+        }
+
+        function openDashboard(user) {
+            document.getElementById('authScreen').style.display = 'none';
+            updateDashboardUser(user);
+
+            // Keep the existing dashboard/chat logic intact.
+            if (typeof initializeChat === 'function') {
+                const messages = document.getElementById('chatMessages');
+                if (messages && messages.children.length === 0) {
+                    initializeChat();
+                }
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem(SESSION_KEY);
+            document.getElementById('authScreen').style.display = 'flex';
+            document.getElementById('loginForm').reset();
+            showLogin();
+        }
+
+        function checkAuthentication() {
+            seedDemoUser();
+
+            let session = null;
+            try {
+                session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+            } catch (e) {
+                session = null;
+            }
+
+            if (session && session.email) {
+                openDashboard(session);
+            } else {
+                document.getElementById('authScreen').style.display = 'flex';
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+
+            const user = getUsers().find(
+                item => item.email.toLowerCase() === email && item.password === password
+            );
+
+            if (!user) {
+                authError('loginError', 'Invalid email or password.');
+                return;
+            }
+
+            localStorage.setItem(SESSION_KEY, JSON.stringify({
+                id: user.id,
+                name: user.name,
+                email: user.email
+            }));
+
+            openDashboard(user);
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+            const password = document.getElementById('signupPassword').value;
+            const confirm = document.getElementById('signupConfirm').value;
+
+            if (name.length < 2) {
+                authError('signupError', 'Please enter your full name.');
+                return;
+            }
+
+            if (password.length < 6) {
+                authError('signupError', 'Password must be at least 6 characters.');
+                return;
+            }
+
+            if (password !== confirm) {
+                authError('signupError', 'Passwords do not match.');
+                return;
+            }
+
+            const users = getUsers();
+
+            if (users.some(user => user.email.toLowerCase() === email)) {
+                authError('signupError', 'This email is already registered.');
+                return;
+            }
+
+            const user = {
+                id: 'user-' + Date.now(),
+                name,
+                email,
+                password
+            };
+
+            users.push(user);
+            saveUsers(users);
+
+            localStorage.setItem(SESSION_KEY, JSON.stringify({
+                id: user.id,
+                name: user.name,
+                email: user.email
+            }));
+
+            document.getElementById('signupForm').reset();
+            openDashboard(user);
+        });
+
+        // Start authentication after all existing dashboard functions are loaded.
+        checkAuthentication();
+
+</script>
+</body>
+</html>
